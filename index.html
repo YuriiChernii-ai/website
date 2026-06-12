@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Easy Trade — Crypto Trading in Telegram</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #050a12;
+    --text: #ffffff;
+    --text-muted: #9aa6b8;
+    --blue: #1f6bff;
+    --blue-hover: #3a7eff;
+    --pill-border: #1b2740;
+    --green: #16a34a;
+    --red: #e8502e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(1200px 800px at 62% 35%, #0a1a33 0%, var(--bg) 60%);
+  }
+
+  /* ---------- background ---------- */
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* hide animated elements until GSAP takes over (no flash on load) */
+  .logo, .gooey-nav-container, .theme-toggle,
+  .hero__title, .hero__subtitle, .cta, .hero__phone-wrap { visibility: hidden; }
+
+  /* ---------- header ---------- */
+  .header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 56px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .logo__mark {
+    width: 32px; height: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+  }
+  .logo__mark span { background: #fff; border-radius: 4px; }
+
+  /* ---------- Gooey Nav (vanilla port of React Bits GooeyNav) ---------- */
+  :root {
+    --color-1: #ffffff;
+    --color-2: #ffffff;
+    --color-3: #ffffff;
+    --color-4: #ffffff;
+    --linear-ease: linear(0, 0.068, 0.19 2.7%, 0.804 8.1%, 1.037, 1.199 13.2%,
+      1.245, 1.27 15.8%, 1.274, 1.272 17.4%, 1.249 19.1%, 0.996 28%, 0.949,
+      0.928 33.3%, 0.926, 0.933 36.8%, 1.001 45.6%, 1.013, 1.019 50.8%,
+      1.018 54.4%, 1 63.1%, 0.995 68%, 1.001 85%, 1);
+  }
+
+  .gooey-nav-container {
+    position: relative;
+    font-size: 14px;
+  }
+  .gooey-nav-container nav {
+    display: flex;
+    position: relative;
+    transform: translate3d(0, 0, 0.01px);
+  }
+  .gooey-nav-container nav ul {
+    display: flex;
+    gap: 2em;
+    list-style: none;
+    padding: 0 1em;
+    margin: 0;
+    position: relative;
+    z-index: 3;
+    color: white;
+    text-shadow: 0 1px 1px hsl(205deg 30% 10% / 0.2);
+  }
+  .gooey-nav-container nav ul li {
+    border-radius: 100vw;
+    position: relative;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      box-shadow 0.3s ease;
+    box-shadow: 0 0 0.5px 1.5px transparent;
+    color: white;
+    white-space: nowrap;
+  }
+  .gooey-nav-container nav ul li a {
+    display: inline-block;
+    padding: 0.6em 1em;
+    color: inherit;
+    text-decoration: none;
+  }
+  .gooey-nav-container nav ul li:focus-within:has(:focus-visible) {
+    box-shadow: 0 0 0.5px 1.5px white;
+  }
+  .gooey-nav-container nav ul li::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: white;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s ease;
+    z-index: -1;
+  }
+  .gooey-nav-container nav ul li.active { color: black; text-shadow: none; }
+  .gooey-nav-container nav ul li.active::after { opacity: 1; transform: scale(1); }
+
+  .gooey-nav-container .effect {
+    position: absolute;
+    left: 0; top: 0;
+    width: 0; height: 0;
+    opacity: 1;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+  }
+  .gooey-nav-container .effect.text { color: white; transition: color .3s; }
+  .gooey-nav-container .effect.text.active { color: black; }
+  .gooey-nav-container .effect.filter {
+    filter: blur(7px) contrast(100) blur(0);
+    mix-blend-mode: lighten;
+  }
+  .gooey-nav-container .effect.filter::before {
+    content: '';
+    position: absolute;
+    inset: -75px;
+    z-index: -2;
+    background: black;
+  }
+  .gooey-nav-container .effect.filter::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    transform: scale(0);
+    opacity: 0;
+    z-index: -1;
+    border-radius: 100vw;
+  }
+  .gooey-nav-container .effect.active::after { animation: pill .3s ease both; }
+  @keyframes pill { to { transform: scale(1); opacity: 1; } }
+
+  .particle, .point {
+    display: block;
+    opacity: 0;
+    width: 20px; height: 20px;
+    border-radius: 100%;
+    transform-origin: center;
+  }
+  .particle {
+    --time: 5s;
+    position: absolute;
+    top: calc(50% - 8px);
+    left: calc(50% - 8px);
+    animation: particle calc(var(--time)) ease 1 -350ms;
+  }
+  .point {
+    background: var(--color);
+    opacity: 1;
+    animation: point calc(var(--time)) ease 1 -350ms;
+  }
+  @keyframes particle {
+    0% { transform: rotate(0deg) translate(var(--start-x), var(--start-y)); opacity: 1;
+         animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+    70% { transform: rotate(calc(var(--rotate) * .5)) translate(calc(var(--end-x) * 1.2), calc(var(--end-y) * 1.2));
+          opacity: 1; animation-timing-function: ease; }
+    85% { transform: rotate(calc(var(--rotate) * .66)) translate(var(--end-x), var(--end-y)); opacity: 1; }
+    100% { transform: rotate(calc(var(--rotate) * 1.2)) translate(calc(var(--end-x) * .5), calc(var(--end-y) * .5)); opacity: 1; }
+  }
+  @keyframes point {
+    0% { transform: scale(0); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+    25% { transform: scale(calc(var(--scale) * .25)); }
+    38% { opacity: 1; }
+    65% { transform: scale(var(--scale)); opacity: 1; animation-timing-function: ease; }
+    85% { transform: scale(var(--scale)); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .theme-toggle {
+    display: flex;
+    gap: 4px;
+    background: rgba(13, 20, 35, .8);
+    border: 1px solid var(--pill-border);
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .theme-toggle button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background .25s, color .25s;
+  }
+  .theme-toggle button.is-active { background: #fff; color: #0a0f1a; }
+
+  /* ---------- hero body: text full-width, phone absolute ---------- */
+  .hero__inner {
+    position: relative;
+    z-index: 2;
+    min-height: calc(100vh - 100px);
+    padding: 0 56px;
+  }
+
+  .hero__copy {
+    position: absolute;
+    left: 56px;
+    top: 28%;
+    z-index: 3;
+    max-width: 820px;
+  }
+
+  .hero__title {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 400;
+    font-size: clamp(40px, 4.8vw, 76px);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+  .hero__title .line { display: block; overflow: hidden; perspective: 900px; }
+  .hero__title .line > span { display: inline-block; will-change: transform; transform-style: preserve-3d; }
+
+  .hero__subtitle {
+    margin-top: 28px;
+    font-size: clamp(14px, 1vw, 16px);
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .hero__cta-wrap {
+    position: absolute;
+    right: 56px;
+    top: 42%;
+    z-index: 3;
+  }
+
+  /* ---------- phone: absolute, centered ---------- */
+  .hero__phone-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: -6vh;
+    z-index: 2;
+    width: clamp(480px, 50vw, 840px);
+    pointer-events: none;
+  }
+
+  .hero__phone-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 30px 80px rgba(0, 40, 120, .35));
+  }
+  .hero__bg, .hero__phone-wrap { will-change: transform; }
+
+  .hero__glow {
+    position: absolute;
+    bottom: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(35,110,255,.25) 0%, transparent 60%);
+    filter: blur(40px);
+    z-index: -1;
+    opacity: 0;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta { display: flex; text-decoration: none; will-change: transform; }
+  .cta__label, .cta__icon {
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .25s;
+  }
+  .cta__label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    padding: 14px 24px;
+    border-radius: 6px;
+  }
+  .cta__icon { width: 44px; border-radius: 6px; margin-left: 3px; }
+  .cta:hover .cta__label, .cta:hover .cta__icon { background: var(--blue-hover); }
+  .cta__icon svg { transition: transform .25s; }
+  .cta:hover .cta__icon svg { transform: translate(2px, -2px); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    .gooey-nav-container { display: none; }
+    .hero__copy {
+      position: static;
+      padding-top: 40px;
+      text-align: center;
+      max-width: 100%;
+    }
+    .hero__subtitle { margin-inline: auto; }
+    .hero__cta-wrap {
+      position: static;
+      display: flex;
+      justify-content: center;
+      margin-top: 32px;
+    }
+    .hero__phone-wrap {
+      position: relative;
+      left: auto;
+      transform: none;
+      margin: 48px auto 0;
+    }
+    .hero__inner { padding-bottom: 0; }
+  }
+  @media (max-width: 640px) {
+    .header { padding: 20px 24px; }
+    .hero__inner { padding-inline: 24px; }
+    .theme-toggle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <img class="hero__bg" src="bg-2560.webp" alt="" onerror="this.remove()" />
+
+  <header class="header">
+    <a class="logo" href="#">
+      <span class="logo__mark"><span></span><span></span><span></span><span></span></span>
+      Easy Trade
+    </a>
+
+    <div class="gooey-nav-container" id="gooeyNav">
+      <nav>
+        <ul>
+          <li class="active"><a href="#">Start Now</a></li>
+          <li><a href="#">How It’s Work</a></li>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Rewiews</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+      <span class="effect filter"></span>
+      <span class="effect text"></span>
+    </div>
+
+    <div class="theme-toggle">
+      <button class="is-active" type="button">🌙 Dark</button>
+      <button type="button">☀️ Light</button>
+    </div>
+  </header>
+
+  <div class="hero__inner">
+
+    <div class="hero__copy">
+      <h1 class="hero__title">
+        <span class="line"><span>Crypto Trading</span></span>
+        <span class="line"><span>in Telegram</span></span>
+      </h1>
+      <p class="hero__subtitle">
+        React to short-term market movements<br />
+        with real-time data and instant results
+      </p>
+    </div>
+
+    <!-- phone: absolutely positioned, doesn't squeeze the text -->
+    <div class="hero__phone-wrap" id="phoneWrap">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <img class="hero__phone-img" src="phone-1400.webp" alt="Binario trading app" />
+
+    </div>
+
+    <div class="hero__cta-wrap">
+      <a class="cta" href="#">
+        <span class="cta__label">OPEN IN TELEGRAM</span>
+        <span class="cta__icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4 14L14 4M14 4H6M14 4V12" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  window.addEventListener('load', () => {
+
+    /* ---- split title into chars ---- */
+    document.querySelectorAll('.hero__title .line > span').forEach(line => {
+      const chars = [...line.textContent];
+      line.innerHTML = chars
+        .map(c => c === ' '
+          ? '<span class="char" style="display:inline-block">&nbsp;</span>'
+          : `<span class="char" style="display:inline-block">${c}</span>`)
+        .join('');
+    });
+
+    /* ---- split subtitle into words ---- */
+    const sub = document.querySelector('.hero__subtitle');
+    sub.innerHTML = sub.innerHTML
+      .split('<br>')
+      .map(part => part.trim().split(/\s+/)
+        .map(w => `<span class="word" style="display:inline-block">${w}</span>`)
+        .join(' '))
+      .join('<br>');
+
+    /* center the phone via GSAP so parallax x doesn't break centering */
+    if (window.matchMedia('(min-width: 1101px)').matches) {
+      gsap.set('#phoneWrap', { xPercent: -50 });
+    }
+
+    /* reveal elements only now — they're hidden in CSS to avoid any flash on load */
+    gsap.set(['.logo', '.gooey-nav-container', '.theme-toggle',
+              '.hero__title', '.hero__subtitle', '.cta', '.hero__phone-wrap'],
+             { visibility: 'visible' });
+
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+    /* background: ken-burns + fade */
+    tl.fromTo('.hero__bg',
+        { opacity: 0, scale: 1.18, transformOrigin: '60% 30%' },
+        { opacity: 1, scale: 1.06, duration: 2.4, ease: 'power2.out' }, 0)  /* keep >1 so parallax never shows edges */
+      .to('.hero__glow', { opacity: 1, duration: 2 }, 0.4);
+
+    /* header */
+    tl.from('.logo', { x: -40, opacity: 0, duration: 1 }, 0.2)
+      .from('.theme-toggle', { x: 40, opacity: 0, duration: 1 }, 0.2)
+      .from('.gooey-nav-container nav ul li', {
+        y: -30, opacity: 0, duration: .8, stagger: .07,
+        clearProps: 'all',
+        onComplete: () => window.dispatchEvent(new Event('resize'))
+      }, 0.3);
+
+    /* title: chars flip up with blur */
+    tl.from('.hero__title .char', {
+      yPercent: 120,
+      rotateX: -70,
+      opacity: 0,
+      transformOrigin: '50% 100%',
+      duration: 1.1,
+      stagger: { each: 0.025, from: 'start' },
+      ease: 'back.out(1.4)'
+    }, 0.5);
+
+    /* subtitle: words drift in */
+    tl.from('.hero__subtitle .word', {
+      y: 18,
+      opacity: 0,
+      duration: .7,
+      stagger: 0.04,
+      ease: 'power3.out'
+    }, 1.25);
+
+    /* CTA: smooth fade-up, no overshoot */
+    tl.from('.cta', {
+      y: 28,
+      opacity: 0,
+      duration: .9,
+      ease: 'power3.out'
+    }, 1.45);
+
+    gsap.to('.cta__icon svg', {
+      x: 3, y: -3,
+      duration: .8,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: 3
+    });
+
+    /* phone: rises with tilt + scale, settles with overshoot */
+    tl.from('#phoneWrap', {
+      y: 260,
+      scale: .88,
+      rotate: 4,
+      opacity: 0,
+      duration: 1.5,
+      ease: 'expo.out'
+    }, 0.7);
+
+    /* glow breathing */
+    gsap.to('.hero__glow', {
+      scale: 1.12,
+      opacity: .85,
+      duration: 3,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: 2.5
+    });
+
+    /* mouse parallax: phone + rays follow cursor */
+    const px = gsap.quickTo('#phoneWrap', 'x', { duration: .8, ease: 'power3.out' });
+    const py = gsap.quickTo('#phoneWrap', 'rotate', { duration: .8, ease: 'power3.out' });
+    const bx = gsap.quickTo('.hero__bg', 'x', { duration: 1.2, ease: 'power3.out' });
+
+    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) - 0.5;   // -0.5 .. 0.5
+      px(nx * 30);
+      py(nx * 2.5);
+      bx(nx * -20);
+    });
+  });
+
+  /* ---------- Gooey Nav: vanilla port of React Bits GooeyNav ---------- */
+  (function () {
+    const container = document.getElementById('gooeyNav');
+    if (!container) return;
+
+    const navEl = container.querySelector('nav');
+    const filterEl = container.querySelector('.effect.filter');
+    const textEl = container.querySelector('.effect.text');
+    const items = [...navEl.querySelectorAll('li')];
+
+    const animationTime = 600;
+    const particleCount = 15;
+    const particleDistances = [90, 10];
+    const particleR = 100;
+    const timeVariance = 300;
+    const colors = [1, 2, 3, 1, 2, 3, 1, 4];
+    let activeIndex = 0;
+
+    const noise = (n = 1) => n / 2 - Math.random() * n;
+
+    const getXY = (distance, pointIndex, totalPoints) => {
+      const angle = ((360 + noise(8)) / totalPoints) * pointIndex * (Math.PI / 180);
+      return [distance * Math.cos(angle), distance * Math.sin(angle)];
+    };
+
+    const createParticle = (i, t, d, r) => {
+      const rotate = noise(r / 10);
+      return {
+        start: getXY(d[0], particleCount - i, particleCount),
+        end: getXY(d[1] + noise(7), particleCount - i, particleCount),
+        time: t,
+        scale: 1 + noise(0.2),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotate: rotate > 0 ? (rotate + r / 20) * 10 : (rotate - r / 20) * 10
+      };
+    };
+
+    const makeParticles = (element) => {
+      const d = particleDistances;
+      const r = particleR;
+      const bubbleTime = animationTime * 2 + timeVariance;
+      element.style.setProperty('--time', `${bubbleTime}ms`);
+
+      for (let i = 0; i < particleCount; i++) {
+        const t = animationTime * 2 + noise(timeVariance * 2);
+        const p = createParticle(i, t, d, r);
+        element.classList.remove('active');
+
+        setTimeout(() => {
+          const particle = document.createElement('span');
+          const point = document.createElement('span');
+          particle.classList.add('particle');
+          particle.style.setProperty('--start-x', `${p.start[0]}px`);
+          particle.style.setProperty('--start-y', `${p.start[1]}px`);
+          particle.style.setProperty('--end-x', `${p.end[0]}px`);
+          particle.style.setProperty('--end-y', `${p.end[1]}px`);
+          particle.style.setProperty('--time', `${p.time}ms`);
+          particle.style.setProperty('--scale', `${p.scale}`);
+          particle.style.setProperty('--color', `var(--color-${p.color}, white)`);
+          particle.style.setProperty('--rotate', `${p.rotate}deg`);
+
+          point.classList.add('point');
+          particle.appendChild(point);
+          element.appendChild(particle);
+          requestAnimationFrame(() => element.classList.add('active'));
+          setTimeout(() => {
+            try { element.removeChild(particle); } catch {}
+          }, t);
+        }, 30);
+      }
+    };
+
+    const updateEffectPosition = (element) => {
+      const containerRect = container.getBoundingClientRect();
+      const pos = element.getBoundingClientRect();
+      const styles = {
+        left: `${pos.x - containerRect.x}px`,
+        top: `${pos.y - containerRect.y}px`,
+        width: `${pos.width}px`,
+        height: `${pos.height}px`
+      };
+      Object.assign(filterEl.style, styles);
+      Object.assign(textEl.style, styles);
+      textEl.innerText = element.innerText;
+    };
+
+    const activate = (li, index) => {
+      if (activeIndex === index) return;
+      activeIndex = index;
+
+      items.forEach(el => el.classList.remove('active'));
+      li.classList.add('active');
+      updateEffectPosition(li);
+
+      filterEl.querySelectorAll('.particle').forEach(p => filterEl.removeChild(p));
+
+      textEl.classList.remove('active');
+      void textEl.offsetWidth;
+      textEl.classList.add('active');
+
+      makeParticles(filterEl);
+    };
+
+    items.forEach((li, index) => {
+      const a = li.querySelector('a');
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        activate(li, index);
+      });
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate(li, index);
+        }
+      });
+    });
+
+    // init
+    const init = () => {
+      updateEffectPosition(items[activeIndex]);
+      textEl.classList.add('active');
+    };
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(init);
+    } else {
+      window.addEventListener('load', init);
+    }
+
+    new ResizeObserver(() => updateEffectPosition(items[activeIndex])).observe(container);
+  })();
+</script>
+</body>
+</html>
